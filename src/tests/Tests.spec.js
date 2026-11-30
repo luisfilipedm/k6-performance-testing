@@ -4,13 +4,13 @@ import http from 'k6/http';
 import { check } from 'k6';
 import { Trend, Rate } from 'k6/metrics';
 
-export const getPostsDuration = new Trend('get_posts', true);
+export const getCepDuration = new Trend('get_cep', true);
 export const RateContentOK = new Rate('content_OK');
 
 export const options = {
   thresholds: {
     http_req_failed: ['rate<0.30'],
-    get_posts: ['p(99)<500'],
+    get_cep: ['p(99)<500'],
     content_OK: ['rate>0.95']
   },
   stages: [
@@ -27,7 +27,7 @@ export function handleSummary(data) {
 }
 
 export default function () {
-  const baseUrl = 'https://jsonplaceholder.typicode.com/posts';
+  const baseUrl = 'https://viacep.com.br/ws/01001000/json/';
 
   const params = {
     headers: {
@@ -39,11 +39,11 @@ export default function () {
 
   const res = http.get(baseUrl, params);
 
-  getPostsDuration.add(res.timings.duration);
+  getCepDuration.add(res.timings.duration);
 
   RateContentOK.add(res.status === OK);
 
   check(res, {
-    'GET Posts - Status 200': () => res.status === OK
+    'GET CEP - Status 200': () => res.status === OK
   });
 }
